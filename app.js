@@ -4,6 +4,7 @@ const LV=['Easy','Medium','Hard','Ultra'],KEY='pmc1',R=Math.PI/180,still=matchMe
 // a_{bc} and a_b become subscripts, a^2 and a^{..} superscripts
 const fmt=s=>s.replace(/(<\/i>)?_(?:\{([^}]+)\}|(\w))/g,(m,i,a,b)=>(i||'')+`<sub>${a||b}</sub>`).replace(/\^(?:\{([^}]+)\}|(\d))/g,(m,a,b)=>`<sup>${a||b}</sup>`);
 const svgT=s=>s.replace(/_(?:\{([^}]+)\}|(\w))/g,(m,a,b)=>`<tspan dy="4" font-size="11">${a||b}</tspan><tspan dy="-4">&#8203;</tspan>`);
+const SRC='https://github.com/sgrawn/projectile-motion-ap-progress-checks/blob/main/README.md';
 let S={ses:null,hist:{},name:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -101,7 +102,7 @@ function plan(){
  if(w.length)return{t:'Fix your last mistakes',d:`${w.length} left, and every problem is done.`,b:'Retry',f:()=>start(w.map(b=>b.id),'p')};
  return{t:'Every problem solved',d:'Take a mixed check to keep it fresh.',b:'Start a check',f:full}}
 const full=()=>{const p=[];SKILLS.forEach((s,i)=>{const o=BANK.filter(b=>b.s==s.id),pick=l=>{const c=o.filter(b=>b.l==l);return c[Math.random()*c.length|0].id};const two=[[0,1],[1,2],[0,2]][(i+(Math.random()*3|0))%3];p.push(pick(two[0]),pick(two[1]))});start(p,'c')};
-const side=cur=>`<nav class="side" aria-label="Course"><a href="#home" ${cur=='home'?'aria-current="page"':''}>Course home</a>${SKILLS.map((s,i)=>`<a href="#unit-${s.id}" ${cur==s.id?'aria-current="page"':''}><span>Unit ${i+1}: ${s.n}</span><small>${right1(list(s.id))?Math.round(right1(list(s.id))/list(s.id).length*100)+'%':''}</small></a>`).join('')}<a href="#build" ${cur=='build'?'aria-current="page"':''}>Build a problem set</a><a href="#sources" ${cur=='sources'?'aria-current="page"':''}>Sources</a></nav>`;
+const side=cur=>`<nav class="side" aria-label="Course"><a href="#home" ${cur=='home'?'aria-current="page"':''}>Course home</a>${SKILLS.map((s,i)=>`<a href="#unit-${s.id}" ${cur==s.id?'aria-current="page"':''}><span>Unit ${i+1}: ${s.n}</span><small>${right1(list(s.id))?Math.round(right1(list(s.id))/list(s.id).length*100)+'%':''}</small></a>`).join('')}<a href="#build" ${cur=='build'?'aria-current="page"':''}>Build a problem set</a><a href="${SRC}#sources-and-credits" target="_blank" rel="noopener">Sources</a></nav>`;
 const banner=(t,m)=>`<div class="banner">${crumbArt()}<div class="in"><p>${m.map(x=>`<span>${x}</span>`).join('')}</p><h1>${t}</h1></div></div>`;
 const levels=s=>LV.map((l,i)=>`<button class="lv" data-s="${s.id}" data-l="${i}" aria-label="${s.n}, ${l} problem set">${l}<span class="balls">${list(s.id,i).map(ball).join('')}</span></button>`).join('');
 const bindLv=()=>$$('.lv').forEach(b=>b.onclick=()=>start(list(b.dataset.s,b.dataset.l).map(q=>q.id),'p'));
@@ -151,7 +152,7 @@ function check(){
  stopAll();const q=S.ses;if(!q)return home();const b=byId[q.ids[q.i]],a=q.a[b.id]??={},rv=shown(q,b),ok=rv&&right(b,a),n=q.ids.length;
  if(b.type=='vec'&&!a.v)a.d??=[12,12];const vec=()=>a.v||a.d;
  app.innerHTML=`<div class="in"><div class="bar"><span class="crumb"><a href="#home">Course home</a> / <a href="#unit-${b.s}">Unit ${SKILLS.indexOf(skill(b.s))+1}: ${skill(b.s).n}</a> / ${LV[b.l]}</span><div class="dots" role="group" aria-label="Questions">${q.ids.map((id,i)=>{const x=byId[id],r=shown(q,x);return`<button data-i="${i}" ${i==q.i?'aria-current="true"':''} aria-label="Question ${i+1}${r?right(x,q.a[id])?', right':', wrong':has(x,q.a[id])?', answered':''}${q.a[id]?.flag?', flagged':''}" class="${r?right(x,q.a[id])?'r':'w':has(x,q.a[id])?'a':''} ${q.a[id]?.flag?'f':''}">${i+1}</button>`}).join('')}</div></div>
- <div class="qa"><div><div class="stage" id="st"></div><div id="ctl"></div><p class="src"><a href="${b.src.u}">View source</a>. ${b.fg||'Diagram drawn from the values in the source.'} Reworded for this check.</p></div>
+ <div class="qa"><div><div class="stage" id="st"></div><div id="ctl"></div><p class="src"><a href="${SRC}#${b.id}" target="_blank" rel="noopener">View source</a>. ${b.fg||'Diagram drawn from the values in the source.'} Reworded for this check.</p></div>
  <div><p class="q">${fmt(b.q)}</p><div id="ans"></div><div class="act" id="act"></div><div id="fb" aria-live="polite"></div><p class="keys">${b.type=='mcq'&&!rv?'<kbd>A</kbd> to <kbd>D</kbd> choose, ':''}<kbd>Enter</kbd> ${rv||q.m=='c'?'next':'check'}, <kbd>←</kbd> <kbd>→</kbd> move between questions${rv?', <kbd>R</kbd> replay':''}</p></div></div></div>`;
  const st=$('#st'),sh=b.fig.shots[0],state={reveal:rv,pick:a.v,t:null};if(b.type=='vec')state.vec=vec();if(b.type=='aim')state.aim={[b.v]:a.v??b.start};
  const paint=()=>draw(st,b.fig,state,b);watch(st,paint);
@@ -191,15 +192,14 @@ function check(){
    if(b.type=='aim')run();else show(T()*.5)}}
 }
 
-/* ---------- results, sources ---------- */
+/* ---------- results ---------- */
 function results(){
  stopAll();const q=S.ses;if(!q||!q.done)return home();const ok=id=>right(byId[id],q.a[id]),n=q.ids.length,r=q.ids.filter(ok).length,miss=q.ids.filter(i=>!ok(i));
  const g=SKILLS.map(s=>{const i=q.ids.filter(x=>byId[x].s==s.id);return[s,i.filter(ok).length,i.length]}).filter(x=>x[2]),low=[...g].sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
  app.innerHTML=`<div class="in cols two" style="padding-top:28px">${side('')}<div><section><h1>${miss.length?`Work next on ${low[0].n.toLowerCase()}`:'Every answer correct'}</h1>${miss.length?`<p class="lead"><a href="#unit-${low[0].id}">Review the unit idea</a>, then retry what you missed.</p>`:''}<div class="score"><div><strong>${r}/${n}</strong></div><div>${g.map(([s,a,b])=>`<div class="sk"><span>${s.n}</span><i><u style="width:${a/b*100}%"></u></i><span>${a}/${b}</span></div>`).join('')}</div></div><div class="act">${miss.length?`<button class="btn main" id="re">Retry the ${miss.length} missed</button>`:''}<button class="btn" id="hm">Back to course home</button></div></section><section><h2>Review each question</h2><ul class="list">${q.ids.map((id,i)=>`<li><button data-i="${i}"><b style="color:var(--${ok(id)?'ok':'no'})">${ok(id)?'Right':'Missed'}</b><span>${fmt(byId[id].q)}</span></button></li>`).join('')}</ul></section></div></div>`;
  if(miss.length)$('#re').onclick=()=>start(miss,'p');$('#hm').onclick=()=>go('home');$$('.list button').forEach(x=>x.onclick=()=>{q.i=+x.dataset.i;save();go('check')});
 }
-function sources(){stopAll();app.innerHTML=banner('Sources',['Projectile Motion','Where every question comes from'])+`<div class="in cols two">${side('sources')}<div><section><p class="lead" style="margin:0">Each question starts from a published problem, example or figure: OpenStax textbooks, released College Board free-response questions, and, for Ultra, AAPT F=ma and JEE Advanced exams. The wording is changed so the given values sit in the diagram. Most wrong choices were written for this site from common mistakes. Some questions ask for one part of a longer problem or extend it. Difficulty levels are this site’s judgment.</p></section>${SKILLS.map(s=>`<section><h2>${s.n}</h2><ul class="list">${BANK.filter(b=>b.s==s.id).map(b=>`<li><p><b>${LV[b.l]}.</b> ${fmt(b.q)}<br><a href="${b.src.u}">${b.src.b}, ${b.src.w}</a></p></li>`).join('')}</ul></section>`).join('')}<section><h2>Credits</h2><p class="lead">Exam questions belong to the College Board, AAPT and JEE Advanced. They are paraphrased here, with links to the originals. OpenStax material is by Rice University, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, and adapted here into interactive questions with redrawn diagrams. AP is a trademark of the College Board. The layout is inspired by MIT OpenCourseWare. None of these organizations is affiliated with or endorses this site.</p></section></div></div>`}
-const V={home,check,results,sources,build};
+const V={home,check,results,build};
 function route(){const h=location.hash.slice(1);h.startsWith('unit-')?unit(h.slice(5)):(V[h]||home)();scrollTo(0,0)}
 addEventListener('hashchange',route);
 // laptop shortcuts on question pages
