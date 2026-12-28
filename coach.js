@@ -8,7 +8,7 @@ const IDEAS=[
  {k:'acc',n:'Gravity changes the vertical velocity steadily',see:'It asks about acceleration, a vertical velocity graph, or when the vertical velocity reaches some value',go:'Vertical velocity drops by 9.8 m/s every second, all the way through. The v_y graph is a straight line.'}];
 // questions with one clear opening idea, used in the drill
 const DRILL={h1:'time',h2:'time',h3:'time',h5:'time',u1:'time',u3:'time',u4:'time',u5:'time',a4:'time',c3:'side',g6:'side',a1:'side',t1:'top',t2:'top',t4:'top',t5:'top',c1:'level',r1:'level',r2:'level',r3:'level',r4:'level',r5:'level',r6:'level',o2:'level',h4:'dist',o1:'dist',o3:'dist',o4:'dist',o5:'dist',o6:'dist',c6:'acc',g1:'acc',g2:'acc',g4:'acc',g5:'acc'};
-const PACE=[60,105,150,240]; // seconds: Easy, Medium, Hard, Ultra
+const PACE=[45,75,120,180]; // seconds: Easy, Medium, Hard, Ultra
 const HINT={
 c1:['It lands at the height it left from, so the flight is symmetric. The landing speed equals the launch speed.','The two parts are the legs of a right triangle: v = √(16^2 + 12^2).'],
 c2:['The sideways velocity is the same at every point, so compare only the vertical velocity.','At which point is the vertical velocity zero?'],
