@@ -4,7 +4,7 @@ const LV=['Easy','Medium','Hard','Ultra'],KEY='pmc1',R=Math.PI/180,still=matchMe
 // a_{bc} and a_b become subscripts, a^2 and a^{..} superscripts
 const fmt=s=>s.replace(/(<\/i>)?_(?:\{([^}]+)\}|(\w))/g,(m,i,a,b)=>(i||'')+`<sub>${a||b}</sub>`).replace(/\^(?:\{([^}]+)\}|(\d))/g,(m,a,b)=>`<sup>${a||b}</sup>`);
 const svgT=s=>s.replace(/_(?:\{([^}]+)\}|(\w))/g,(m,a,b)=>`<tspan dy="4" font-size="11">${a||b}</tspan><tspan dy="-4">&#8203;</tspan>`);
-let S={ses:null,hist:{}};
+let S={ses:null,hist:{},name:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const byId=Object.fromEntries(BANK.map(b=>[b.id,b])),skill=id=>SKILLS.find(s=>s.id==id);
@@ -16,13 +16,13 @@ const pos=(h,t,G)=>{const g=h.g||G||9.8,vx=h.v*Math.cos(h.a*R),v0=h.v*Math.sin(h
 const flight=(h,fig)=>{const g=fig.g||9.8,vy=h.v*Math.sin(h.a*R),y=(h.yl||0)-(h.y0||0),d=vy*vy-2*g*y;let t=(vy+Math.sqrt(Math.max(0,d)))/g;if(fig.xstop)t=Math.min(t,fig.xstop/(h.v*Math.cos(h.a*R)));return t};
 const arrow=(x1,y1,x2,y2,c,w=3)=>{const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<3)return'';const k=Math.min(11,L*.6),p=(d)=>`${x2-k*Math.cos(a+d)},${y2-k*Math.sin(a+d)}`;return`<line x1="${x1}" y1="${y1}" x2="${x2-k*.7*Math.cos(a)}" y2="${y2-k*.7*Math.sin(a)}" stroke="${c}" stroke-width="${w}"/><polygon points="${x2},${y2} ${p(.45)} ${p(-.45)}" fill="${c}"/>`};
 const txt=(x,y,s,an='middle',cl='')=>`<text x="${x}" y="${y}" text-anchor="${an}" class="${cl}">${svgT(s)}</text>`;
-const BALL='#dcf23c',PALE='#b9cdfa',ORG='#ffb37a';
+const BALL='#a31f34',PALE='#6d7480',ORG='#1f5f8b';
 
 function plot(W,p){const H=300,L=62,r=24,t=30,b=52,X=v=>L+(v-p.x[1])/(p.x[2]-p.x[1])*(W-L-r),Y=v=>H-b-(v-p.y[1])/(p.y[2]-p.y[1])*(H-t-b);
- let o=`<rect x="${L}" y="${t}" width="${W-L-r}" height="${H-t-b}" fill="#23458f"/>`;
- p.y[3].forEach((v,i)=>o+=`<line x1="${L}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 5"/>`+txt(L-6,Y(v)+(i?-1:12),String(v),'end'));
- p.x[3].forEach(v=>o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 5"/>`+txt(X(v),H-b+20,String(v)));
- o+=`<path d="M${L} ${t}V${H-b}H${W-r}" fill="none" stroke="#fff" stroke-width="2"/><polyline points="${p.p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="${BALL}" stroke-width="4"/>`+txt(L-6,H-b+5,'0','end')+txt((L+W-r)/2,H-8,p.x[0])+txt(L,18,p.y[0],'start');
+ let o=`<rect x="${L}" y="${t}" width="${W-L-r}" height="${H-t-b}" fill="#f3f3f4"/>`;
+ p.y[3].forEach((v,i)=>o+=`<line x1="${L}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1a1a1c" stroke-opacity=".35" stroke-dasharray="4 5"/>`+txt(L-6,Y(v)+(i?-1:12),String(v),'end'));
+ p.x[3].forEach(v=>o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${H-b}" stroke="#1a1a1c" stroke-opacity=".35" stroke-dasharray="4 5"/>`+txt(X(v),H-b+20,String(v)));
+ o+=`<path d="M${L} ${t}V${H-b}H${W-r}" fill="none" stroke="#1a1a1c" stroke-width="2"/><polyline points="${p.p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="${BALL}" stroke-width="4"/>`+txt(L-6,H-b+5,'0','end')+txt((L+W-r)/2,H-8,p.x[0])+txt(L,18,p.y[0],'start');
  return{H,o}}
 
 // st: {t, reveal, aim:{v|a}, pick, vec:[vx,vy], hot, key}
@@ -34,28 +34,28 @@ function draw(el,fig,st,b){
  if(fig.view){add(fig.view[0],fig.view[2]);add(fig.view[1],fig.view[3])}
  else{fig.ter.forEach(p=>add(...p));for(const h of [...shots,...(fig.ghost?[fig.ghost]:[])])for(let i=0;i<=20;i++){const p=pos(h,h.T*i/20,fig.g);add(p.x,p.y)}
   for(const m of fig.marks){if(m[0]=='h'){add(m[1],m[3]);add(m[2],m[3])}if(m[0]=='v'){add(m[1],m[2]);add(m[1],m[3])}if(m[0]=='post')add(m[1],m[3]);if(m[0]=='flag'||m[0]=='table')add(m[1],m[3]||0);if(m[0]=='buses')add(m[1]+m[2]*m[3],0);if(m[0]=='board')add(m[1],-.4)}}
- const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),nar=W<520,mL=nar?46:64,mR=nar?46:64,mT=56,mB=58,maxH=nar?400:470;
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),nar=W<520,mL=nar?46:64,mR=nar?46:64,mT=56,mB=58,maxH=nar?400:Math.min(470,Math.max(330,innerHeight-300));
  const k=Math.min((W-mL-mR)/(x1-x0),(maxH-mT-mB)/(y1-y0||1)),H=Math.max(nar?230:270,Math.min(maxH,(y1-y0)*k+mT+mB)),ox=(W-(x1-x0)*k)/2,X=x=>ox+(x-x0)*k,Y=y=>H-mB-(y-y0)*k;
  let o='';
  // ground
  const T=fig.ter,gx=T.map(p=>`${X(p[0])},${Y(p[1])}`);
- o+=`<polygon points="-5,${Y(T[0][1])} ${gx.join(' ')} ${W+5},${Y(T.at(-1)[1])} ${W+5},${H+5} -5,${H+5}" fill="#2c7257"/><polyline points="-5,${Y(T[0][1])} ${gx.join(' ')} ${W+5},${Y(T.at(-1)[1])}" fill="none" stroke="#fff" stroke-width="2.5"/>`;
+ o+=`<polygon points="-5,${Y(T[0][1])} ${gx.join(' ')} ${W+5},${Y(T.at(-1)[1])} ${W+5},${H+5} -5,${H+5}" fill="#e6e6e3"/><polyline points="-5,${Y(T[0][1])} ${gx.join(' ')} ${W+5},${Y(T.at(-1)[1])}" fill="none" stroke="#1a1a1c" stroke-width="2.5"/>`;
  let top='';
  for(const m of fig.marks){const[q,a,c,d,e,f=0]=m;
-  if(q=='h'){const y=Y(d)+f;o+=`<path d="M${X(a)} ${y-6}v12M${X(c)} ${y-6}v12M${X(a)} ${y}H${X(c)}" stroke="#fff" stroke-width="1.6" fill="none"/>`;top+=txt((X(a)+X(c))/2,y+(f<0?-8:19),e,'middle',f<0?'':'g')}
-  if(q=='v'){const x=X(a),left=a<=0&&x<W*.4;o+=`<path d="M${x-6} ${Y(c)}h12M${x-6} ${Y(d)}h12M${x} ${Y(c)}V${Y(d)}" stroke="#fff" stroke-width="1.6" fill="none"/>`;const g=Math.abs(Y(c)-Y(d))<30&&!left,cut=(left||m[6])&&x-14-e.length*7.5<2;top+=cut?txt(Math.max(x,e.length*4+4),Y(d)-10,e):m[6]?txt(x-9,(Y(c)+Y(d))/2+5,e,'end'):g?txt(x+10,Y(d)-6,e,'start'):txt(x+(left?-9:9),(Y(c)+Y(d))/2+5,e,left?'end':'start')}
+  if(q=='h'){const y=Y(d)+f;o+=`<path d="M${X(a)} ${y-6}v12M${X(c)} ${y-6}v12M${X(a)} ${y}H${X(c)}" stroke="#1a1a1c" stroke-width="1.6" fill="none"/>`;top+=txt((X(a)+X(c))/2,y+(f<0?-8:19),e,'middle',f<0?'':'g')}
+  if(q=='v'){const x=X(a),left=a<=0&&x<W*.4;o+=`<path d="M${x-6} ${Y(c)}h12M${x-6} ${Y(d)}h12M${x} ${Y(c)}V${Y(d)}" stroke="#1a1a1c" stroke-width="1.6" fill="none"/>`;const g=Math.abs(Y(c)-Y(d))<30&&!left,cut=(left||m[6])&&x-14-e.length*7.5<2;top+=cut?txt(Math.max(x,e.length*4+4),Y(d)-10,e):m[6]?txt(x-9,(Y(c)+Y(d))/2+5,e,'end'):g?txt(x+10,Y(d)-6,e,'start'):txt(x+(left?-9:9),(Y(c)+Y(d))/2+5,e,left?'end':'start')}
   if(q=='post'){o+=`<line x1="${X(a)}" x2="${X(a)}" y1="${Y(c)}" y2="${Y(d)}" stroke="${ORG}" stroke-width="5"/>`;top+=txt(X(a)+(X(a)>W*.8?0:8),Y(d)-9,e,X(a)>W*.8?'middle':'start')}
-  if(q=='goal'){o+=`<path d="M${X(a)} ${Y(0)}V${Y(c)}h${k*.9}V${Y(0)}" stroke="#fff" stroke-width="4" fill="#fff" fill-opacity=".12"/>`;top+=txt(X(a)+k*.45,Y(c)-10,d)}
-  if(q=='hoop'){o+=`<path d="M${X(a)+22} ${Y(0)}V${Y(c)-34}" stroke="#fff" stroke-width="4"/><line x1="${X(a)-15}" x2="${X(a)+20}" y1="${Y(c)}" y2="${Y(c)}" stroke="${ORG}" stroke-width="5"/>`;top+=txt(X(a)-20,Y(c)+20,d,'end')}
+  if(q=='goal'){o+=`<path d="M${X(a)} ${Y(0)}V${Y(c)}h${k*.9}V${Y(0)}" stroke="#1a1a1c" stroke-width="4" fill="#1a1a1c" fill-opacity=".12"/>`;top+=txt(X(a)+k*.45,Y(c)-10,d)}
+  if(q=='hoop'){o+=`<path d="M${X(a)+22} ${Y(0)}V${Y(c)-34}" stroke="#1a1a1c" stroke-width="4"/><line x1="${X(a)-15}" x2="${X(a)+20}" y1="${Y(c)}" y2="${Y(c)}" stroke="${ORG}" stroke-width="5"/>`;top+=txt(X(a)-20,Y(c)+20,d,'end')}
   if(q=='flag'){const y=Y(d||0);o+=`<path d="M${X(a)} ${y}v-34l20 8l-20 8" stroke="${ORG}" stroke-width="3" fill="${ORG}"/>`;if(c)top+=txt(X(a),y-42,c)}
   if(q=='bar'){o+=`<line x1="0" x2="${W}" y1="${Y(a)}" y2="${Y(a)}" stroke="${ORG}" stroke-width="3" stroke-dasharray="9 6"/>`;top+=txt(W-12,Y(a)-8,c,'end')}
   if(q=='table'){const x=X(a),w=X(c)-x;o+=`<path d="M${x} ${Y(d)+3}h${w}" stroke="${ORG}" stroke-width="7"/><path d="M${x+6} ${Y(d)+3}V${Y(0)}M${x+w-8} ${Y(d)+3}V${Y(0)}" stroke="${ORG}" stroke-width="5"/>`}
-  if(q=='buses')for(let i=0;i<c;i++)o+=`<rect x="${X(a+i*d)+1.5}" y="${Y(0)}" width="${d*k-3}" height="16" rx="3" fill="${i%2?'#ffb37a':'#ffd2ae'}"/>`;
+  if(q=='buses')for(let i=0;i<c;i++)o+=`<rect x="${X(a+i*d)+1.5}" y="${Y(0)}" width="${d*k-3}" height="16" rx="3" fill="${i%2?'#1f5f8b':'#7fa8c4'}"/>`;
   if(q=='board'){o+=`<line x1="${X(a)}" x2="${X(a)}" y1="${Y(.45)}" y2="${Y(-.45)}" stroke="${ORG}" stroke-width="9"/><circle cx="${X(a)-5}" cy="${Y(0)}" r="5" fill="#fff"/>`;top+=txt(X(a)-14,Y(-.45)+4,'bull’s-eye is the white dot','end')}
-  if(q=='plane')o+=`<g transform="translate(${X(a)-8},${Y(c)-12})" fill="#fff"><path d="M-44 0q4-9 20-9h42q16 1 22 9q-6 6-22 6h-50z"/><path d="M-42-4l-8-16h10l12 13z"/><path d="M-6 2l-16 13h10l22-12z" fill="#b9cdfa"/></g>`;
-  if(q=='ramp'){const x=X(a),x2=X(c),yt=Y(d),ye=Y(e),yb=Y(f);o+=`<path d="M${x} ${yt}C${x+(x2-x)*.12} ${yb+(yb-yt)*.05} ${x+(x2-x)*.45} ${yb} ${x+(x2-x)*.7} ${yb+(ye-yb)*.55}S${x2-6} ${ye+7} ${x2} ${ye+7}V${yb+7}H${x}z" fill="#dfe7fb"/>`;if(f<14)o+=`<path d="M${x-8} ${yb+7}H${x2}" stroke="${ORG}" stroke-width="7"/><path d="M${x+4} ${yb+7}V${Y(0)}M${x2-5} ${yb+7}V${Y(0)}" stroke="${ORG}" stroke-width="5"/>`;o+=`<rect x="${x-4}" y="${yt-13}" width="13" height="13" fill="${BALL}"/>`;top+=txt(x+16,yt-8,m[6],'start')}
-  if(q=='tower')o+=`<rect x="${X(a)-6}" y="${Y(d)+7}" width="${X(c)-X(a)+6}" height="${Y(0)-Y(d)-7}" fill="#2c7257" stroke="#fff" stroke-width="2"/>`;
-  if(q=='truck'){const x=X(a+(st.reveal&&st.t?st.t*d:0)),y=Y(c)+9,w=k*4.6,g=Y(0);o+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(8,k*.18)}" fill="${ORG}"/><path d="M${x+w} ${g-k*.3}V${Y(2.05)}h${k*.75}l${k*.45} ${k*.6}V${g-k*.3}z" fill="${ORG}"/>${[.8,3.6,5.1].map(v=>`<circle cx="${x+v*k}" cy="${g-k*.27}" r="${k*.27}" fill="#131a2b" stroke="#fff" stroke-width="2"/>`).join('')}`}
+  if(q=='plane')o+=`<g transform="translate(${X(a)-8},${Y(c)-12})" fill="#1a1a1c"><path d="M-44 0q4-9 20-9h42q16 1 22 9q-6 6-22 6h-50z"/><path d="M-42-4l-8-16h10l12 13z"/><path d="M-6 2l-16 13h10l22-12z" fill="#8a929c"/></g>`;
+  if(q=='ramp'){const x=X(a),x2=X(c),yt=Y(d),ye=Y(e),yb=Y(f);o+=`<path d="M${x} ${yt}C${x+(x2-x)*.12} ${yb+(yb-yt)*.05} ${x+(x2-x)*.45} ${yb} ${x+(x2-x)*.7} ${yb+(ye-yb)*.55}S${x2-6} ${ye+7} ${x2} ${ye+7}V${yb+7}H${x}z" fill="#cdd5dc"/>`;if(f<14)o+=`<path d="M${x-8} ${yb+7}H${x2}" stroke="${ORG}" stroke-width="7"/><path d="M${x+4} ${yb+7}V${Y(0)}M${x2-5} ${yb+7}V${Y(0)}" stroke="${ORG}" stroke-width="5"/>`;o+=`<rect x="${x-4}" y="${yt-13}" width="13" height="13" fill="${BALL}"/>`;top+=txt(x+16,yt-8,m[6],'start')}
+  if(q=='tower')o+=`<rect x="${X(a)-6}" y="${Y(d)+7}" width="${X(c)-X(a)+6}" height="${Y(0)-Y(d)-7}" fill="#e6e6e3" stroke="#1a1a1c" stroke-width="2"/>`;
+  if(q=='truck'){const x=X(a+(st.reveal&&st.t?st.t*d:0)),y=Y(c)+9,w=k*4.6,g=Y(0);o+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(8,k*.18)}" fill="${ORG}"/><path d="M${x+w} ${g-k*.3}V${Y(2.05)}h${k*.75}l${k*.45} ${k*.6}V${g-k*.3}z" fill="${ORG}"/>${[.8,3.6,5.1].map(v=>`<circle cx="${x+v*k}" cy="${g-k*.27}" r="${k*.27}" fill="#1a1a1c" stroke="#fff" stroke-width="2"/>`).join('')}`}
   if(q=='vline')o+=`<line x1="${X(a)}" x2="${X(a)}" y1="0" y2="${Y(0)}" stroke="${ORG}" stroke-width="2" stroke-dasharray="7 6"/>`;
   if(q=='txt')top+=txt(X(a),Y(c),d);
  }
@@ -63,26 +63,26 @@ function draw(el,fig,st,b){
  if(fig.ghost){const g=fig.ghost,p=pos(g,g.T/2,fig.g);o+=path(g,PALE,2.5,'7 6');top+=txt(X(p.x),Y(p.y)+(g.a>40?-10:20),g.lab)}
  const vis=st.reveal;
  shots.forEach((h,i)=>{
-  if(h.show||vis){o+=path(h,'#fff',1.6,'2 5');const n=Math.max(3,Math.round((nar?12:18)*(shots.length>1&&h.T<end?h.T/end*1.3:1)));for(let j=0;j<=n;j++){const t=h.T*j/n,p=pos(h,t,fig.g);const on=st.t==null||t+h.t0<=st.t+1e-6;o+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${BALL}" opacity="${on?.95:.25}"/>`}}
+  if(h.show||vis){o+=path(h,'#1a1a1c',1.6,'2 5');const n=Math.max(3,Math.round((nar?12:18)*(shots.length>1&&h.T<end?h.T/end*1.3:1)));for(let j=0;j<=n;j++){const t=h.T*j/n,p=pos(h,t,fig.g);const on=st.t==null||t+h.t0<=st.t+1e-6;o+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="4.5" fill="${BALL}" opacity="${on?.95:.25}"/>`}}
   if(h.lab){const p=pos(h,h.T*(i?.85:.6),fig.g);top+=txt(X(p.x)+(i?10:12),Y(p.y)-(i?0:10),h.lab,'start')}
   const p0=pos(h,0,fig.g),px=X(p0.x),py=Y(p0.y);
   if((h.vl||h.al)&&!(st.t>0)){const L=nar?74:92,a=h.a*R,ex=px+L*Math.cos(a),ey=py-L*Math.sin(a);
-   if(h.al||st.aim){o+=`<line x1="${px}" x2="${px+L*.75}" y1="${py}" y2="${py}" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4"/>`;const r=L*.46;o+=`<path d="M${px+r} ${py}A${r} ${r} 0 0 ${h.a<0?1:0} ${px+r*Math.cos(a)} ${py-r*Math.sin(a)}" fill="none" stroke="#fff" stroke-width="1.6"/>`;const al=st.aim&&'a'in st.aim?st.aim.a+'°':h.al,lo=h.a<24;top+=lo&&h.a>=0?txt(px+L+12,py-(h.a?5:0),al,'start'):txt(px+(r+8)*Math.cos(a/2),py-(r+8)*Math.sin(a/2)+5,al,'start')}
+   if(h.al||st.aim){o+=`<line x1="${px}" x2="${px+L*.75}" y1="${py}" y2="${py}" stroke="#1a1a1c" stroke-opacity=".6" stroke-dasharray="4 4"/>`;const r=L*.46;o+=`<path d="M${px+r} ${py}A${r} ${r} 0 0 ${h.a<0?1:0} ${px+r*Math.cos(a)} ${py-r*Math.sin(a)}" fill="none" stroke="#1a1a1c" stroke-width="1.6"/>`;const al=st.aim&&'a'in st.aim?st.aim.a+'°':h.al,lo=h.a<24;top+=lo&&h.a>=0?txt(px+L+12,py-(h.a?5:0),al,'start'):txt(px+(r+8)*Math.cos(a/2),py-(r+8)*Math.sin(a/2)+5,al,'start')}
    top+=arrow(px,py,ex,ey,BALL,4);const vl=st.aim&&'v'in st.aim?st.aim.v+' m/s':h.vl;if(vl)top+=h.a<0?txt(ex+8,ey+16,vl,'start'):h.a<24?txt(ex+(h.a?-4:0),ey+(fig.g<0?20:-12),vl,h.a?'middle':'middle'):txt(ex+(h.a>70?10:-8),ey+(h.a<0?20:-8),vl,h.a>70?'start':'middle')}
-  if(!h.t0||h.al)o+=`<circle cx="${px}" cy="${py}" r="8" fill="${BALL}" stroke="#1e3f8c" stroke-width="1.5"/>`});
+  if(!h.t0||h.al)o+=`<circle cx="${px}" cy="${py}" r="8" fill="${BALL}" stroke="#fff" stroke-width="1.5"/>`});
  const h=shots[0],vm=Math.max(h.v,Math.hypot(pos(h,h.T,fig.g).vx,pos(h,h.T,fig.g).vy)),U=(nar?80:100)/vm;
  for(const m of fig.marks){
-  if(m[0]=='comp'&&!(st.t>0)){const p=pos(h,m[1],fig.g),x=X(p.x),y=Y(p.y),s=(nar?80:104)/h.v,ax=x+p.vx*s,ay=y-p.vy*s;o+=`<path d="M${ax} ${y}V${ay}H${x}" stroke="#fff" stroke-opacity=".5" stroke-dasharray="4 4" fill="none"/>`;top+=arrow(x,y,ax,y,BALL,4)+arrow(x,y,x,ay,BALL,4)+txt(ax+8,y-8,m[2],'start')+txt(x+(p.vx*s<40?0:0),ay-9,m[3])}
+  if(m[0]=='comp'&&!(st.t>0)){const p=pos(h,m[1],fig.g),x=X(p.x),y=Y(p.y),s=(nar?80:104)/h.v,ax=x+p.vx*s,ay=y-p.vy*s;o+=`<path d="M${ax} ${y}V${ay}H${x}" stroke="#1a1a1c" stroke-opacity=".5" stroke-dasharray="4 4" fill="none"/>`;top+=arrow(x,y,ax,y,BALL,4)+arrow(x,y,x,ay,BALL,4)+txt(ax+8,y-8,m[2],'start')+txt(x+(p.vx*s<40?0:0),ay-9,m[3])}
   if(m[0]=='star'&&(vis||h.show)){const p=pos(h,m[1],fig.g),x=X(p.x),y=Y(p.y);for(let i=0;i<8;i++)o+=`<line x1="${x+9*Math.cos(i*.785)}" y1="${y+9*Math.sin(i*.785)}" x2="${x+20*Math.cos(i*.785)}" y2="${y+20*Math.sin(i*.785)}" stroke="${ORG}" stroke-width="3"/>`}
-  if(m[0]=='ang45'&&!(st.t>0)){const p=pos(h,m[1],fig.g),x=X(p.x),y=Y(p.y);o+=`<line x1="${x}" x2="${x+70}" y1="${y}" y2="${y}" stroke="#fff" stroke-dasharray="4 4"/>`;top+=arrow(x,y,x+56,y+56,BALL,4)+txt(x+44,y+20,m[2],'start')}
+  if(m[0]=='ang45'&&!(st.t>0)){const p=pos(h,m[1],fig.g),x=X(p.x),y=Y(p.y);o+=`<line x1="${x}" x2="${x+70}" y1="${y}" y2="${y}" stroke="#1a1a1c" stroke-dasharray="4 4"/>`;top+=arrow(x,y,x+56,y+56,BALL,4)+txt(x+44,y+20,m[2],'start')}
   if(m[0]=='pt'){const p=pos(h,m[1],fig.g),x=X(p.x),y=Y(p.y),sp=b&&b.type=='spot',on=st.pick==m[2],ok=vis&&sp&&b.k==m[2],fc=ok?BALL:on?ORG:'#fff';
    const dy=p.vy<-.01||Math.abs(p.vy)<.6?0:0;
-   top+=sp?`<g class="spot" data-p="${m[2]}" tabindex="0" role="button" aria-label="Point ${m[2]}" aria-pressed="${on}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="${fc}" stroke="#1e3f8c" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:#131a2b;stroke:none">${m[2]}</text></g>`:`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#1e3f8c" stroke-width="2"/>`+txt(x,y-16,m[2])}
+   top+=sp?`<g class="spot" data-p="${m[2]}" tabindex="0" role="button" aria-label="Point ${m[2]}" aria-pressed="${on}"><circle cx="${x}" cy="${y}" r="22" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="${fc}" stroke="#1a1a1c" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:${ok||on?'#fff':'#1a1a1c'};stroke:none">${m[2]}</text></g>`:`<circle cx="${x}" cy="${y}" r="7" fill="#1a1a1c" stroke="#fff" stroke-width="2"/>`+txt(x,y-16,m[2])}
  }
  if(b&&b.type=='vec'){const p=pos(h,b.vt,fig.g),x=X(p.x),y=Y(p.y),s=(nar?95:120)/b.vmax,v=st.vec;
-  top+=`<circle cx="${x}" cy="${y}" r="8" fill="#fff"/>`;if(vis)top+=arrow(x,y,x+b.k[0]*s,y-b.k[1]*s,'#fff',7);
+  top+=`<circle cx="${x}" cy="${y}" r="8" fill="#1a1a1c"/>`;if(vis)top+=arrow(x,y,x+b.k[0]*s,y-b.k[1]*s,'#1a1a1c',7);
   if(!(st.t>0)||!vis)top+=arrow(x,y,x+v[0]*s,y-v[1]*s,ORG,4)+(vis?'':`<circle class="tip" cx="${x+v[0]*s}" cy="${y-v[1]*s}" r="22" fill="${ORG}" fill-opacity=".28" stroke="${ORG}" style="cursor:grab;touch-action:none"/>`);el._v={x,y,s}}
- if(st.t!=null&&vis){shots.forEach(h=>{if(!act(h))return;const p=pos(h,Math.min(st.t-h.t0,h.T),fig.g),x=X(p.x),y=Y(p.y);if(h==shots.find(act))top+=arrow(x,y,x+p.vx*U,y,'#fff',3)+arrow(x,y,x,y-p.vy*U,ORG,3);top+=`<circle cx="${x}" cy="${y}" r="10" fill="${BALL}" stroke="#131a2b" stroke-width="2"/>`})}
+ if(st.t!=null&&vis){shots.forEach(h=>{if(!act(h))return;const p=pos(h,Math.min(st.t-h.t0,h.T),fig.g),x=X(p.x),y=Y(p.y);if(h==shots.find(act))top+=arrow(x,y,x+p.vx*U,y,'#1a1a1c',3)+arrow(x,y,x,y-p.vy*U,ORG,3);top+=`<circle cx="${x}" cy="${y}" r="10" fill="${BALL}" stroke="#fff" stroke-width="2"/>`})}
  el._k=k;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="${b&&/spot|vec/.test(b.type)?'group':'img'}" aria-label="Diagram of the launch, with given values labeled">${o}${top}</svg>`;
 }
 function mini(g){const X=t=>18+t*104,Y=v=>39-v*32,l=(p,d)=>`<polyline points="${p.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="currentColor" stroke-width="${d?1.8:3}" ${d?'stroke-dasharray="4 4" opacity=".7"':''}/>`;
@@ -90,21 +90,48 @@ function mini(g){const X=t=>18+t*104,Y=v=>39-v*32,l=(p,d)=>`<polyline points="${
 const watch=(el,f)=>{let w=0;const ro=new ResizeObserver(()=>{if(el.clientWidth!=w){w=el.clientWidth;f()}});ro.observe(el);live.push(()=>ro.disconnect())};
 function animate(T,step,end){let id,t0;const D=still?1:Math.min(3200,Math.max(1400,T*900));const f=n=>{t0??=n;const u=Math.min(1,(n-t0)/D);step(u*T);if(u<1)id=requestAnimationFrame(f);else end&&end()};id=requestAnimationFrame(f);const s=()=>cancelAnimationFrame(id);live.push(s);return s}
 
-/* ---------- home ---------- */
+/* ---------- course pages ---------- */
+const list=(s,l)=>BANK.filter(b=>b.s==s&&(l==null||b.l==l)),ball=b=>`<i class="${S.hist[b.id]==null?'':S.hist[b.id]?'r':'w'}"></i>`,right1=a=>a.filter(b=>S.hist[b.id]).length;
+const crumbArt=()=>{let o='';[[24,64,.95],[24,48,.55],[24,32,.3]].forEach(([v,a,op],k)=>{const T=2*v*Math.sin(a*R)/9.8;for(let i=0;i<=22;i++){const t=T*i/22;o+=`<circle cx="${40+v*Math.cos(a*R)*t*13}" cy="${232-(v*Math.sin(a*R)*t-4.9*t*t)*8.2}" r="${k?4:6.5}" fill="${k?'#fff':'#d8324c'}" opacity="${op}"/>`}});return`<svg viewBox="0 0 820 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><path d="M0 232H820" stroke="#fff" stroke-opacity=".5"/>${o}</svg>`};
+// what to study next: finish an open set, then fix mistakes, then the next untried problem set, Ultra last
+function plan(){
+ if(S.ses&&!S.ses.done&&S.ses.ids.every(i=>byId[i])){const n=S.ses.ids.filter(i=>has(byId[i],S.ses.a[i])).length;if(n<S.ses.ids.length||S.ses.m=='c')return{t:'Pick up where you left off',d:`${n} of ${S.ses.ids.length} questions answered in your current set.`,b:'Resume',f:()=>go('check')}}
+ const w=BANK.filter(b=>S.hist[b.id]===0);if(w.length>=3)return{t:`Fix ${w.length} questions you missed`,d:'Going back to a mistake is the quickest way to improve.',b:'Retry them',f:()=>start(w.map(b=>b.id),'p')};
+ for(const g of [[0,1,2],[3]])for(const s of SKILLS)for(const l of g){const q=list(s.id,l).filter(b=>S.hist[b.id]==null);if(q.length)return{t:`${Object.keys(S.hist).length?'Next':'Start here'}: ${s.n}, ${LV[l]}`,d:s.d,b:'Begin problem set',f:()=>start(q.map(b=>b.id),'p')}}
+ if(w.length)return{t:'Fix your last mistakes',d:`${w.length} left, and every problem is done.`,b:'Retry',f:()=>start(w.map(b=>b.id),'p')};
+ return{t:'Every problem solved',d:'Take a mixed check to keep it fresh.',b:'Start a check',f:full}}
+const full=()=>{const p=[];SKILLS.forEach((s,i)=>{const o=BANK.filter(b=>b.s==s.id),pick=l=>{const c=o.filter(b=>b.l==l);return c[Math.random()*c.length|0].id};const two=[[0,1],[1,2],[0,2]][(i+(Math.random()*3|0))%3];p.push(pick(two[0]),pick(two[1]))});start(p,'c')};
+const side=cur=>`<nav class="side" aria-label="Course"><a href="#home" ${cur=='home'?'aria-current="page"':''}>Course home</a>${SKILLS.map((s,i)=>`<a href="#unit-${s.id}" ${cur==s.id?'aria-current="page"':''}><span>Unit ${i+1}: ${s.n}</span><small>${right1(list(s.id))?Math.round(right1(list(s.id))/list(s.id).length*100)+'%':''}</small></a>`).join('')}<a href="#build" ${cur=='build'?'aria-current="page"':''}>Build a problem set</a><a href="#sources" ${cur=='sources'?'aria-current="page"':''}>Sources</a></nav>`;
+const banner=(t,m)=>`<div class="banner">${crumbArt()}<div class="in"><p>${m.map(x=>`<span>${x}</span>`).join('')}</p><h1>${t}</h1></div></div>`;
+const levels=s=>LV.map((l,i)=>`<button class="lv" data-s="${s.id}" data-l="${i}" aria-label="${s.n}, ${l} problem set">${l}<span class="balls">${list(s.id,i).map(ball).join('')}</span></button>`).join('');
+const bindLv=()=>$$('.lv').forEach(b=>b.onclick=()=>start(list(b.dataset.s,b.dataset.l).map(q=>q.id),'p'));
+const KEYT='<p class="key"><span><span class="balls"><i></i></span>not tried</span><span><span class="balls"><i class="r"></i></span>right last time</span><span><span class="balls"><i class="w"></i></span>wrong last time</span></p>';
 function home(){
- stopAll();const h=S.hist,ses=S.ses&&!S.ses.done;
- app.innerHTML=`<div class="hero"><div class="wrap"><h1>Practice projectile motion from diagrams</h1><p>${BANK.length} sourced questions across ${SKILLS.length} skills. Easy to Hard match AP level. Ultra comes from F=ma and JEE Advanced exams.</p></div><div class="stage" id="hs"></div><div class="wrap"><div class="ctl"><label>Angle <output id="hao"></output><input type="range" id="ha" min="5" max="85" value="52"></label><label>Speed <output id="hvo"></output><input type="range" id="hv" min="10" max="30" value="26"></label><div class="act" style="margin:0"><button class="btn main" id="full">Start a 14-question check</button>${ses?'<button class="btn" id="cont">Resume your last set</button>':''}</div></div></div></div>
- <div class="wrap"><section><h2>Choose a skill and level</h2><p class="key"><span class="balls"><i></i>not tried</span><span class="balls"><i class="r"></i>right last time</span><span class="balls"><i class="w"></i>wrong last time</span></p><div class="map">${SKILLS.map(s=>`<div class="row"><div><h3>${s.n}</h3><p>${s.d}</p></div>${LV.map((l,i)=>`<button class="lv" data-s="${s.id}" data-l="${i}" aria-label="${s.n}, ${l}">${l}<span class="balls">${BANK.filter(b=>b.s==s.id&&b.l==i).map(b=>`<i class="${h[b.id]==null?'':h[b.id]?'r':'w'}"></i>`).join('')}</span></button>`).join('')}</div>`).join('')}</div></section></div>
- <div class="setup wrap"><h2>Build your own check</h2><form id="bf"><fieldset><legend>Skills</legend><div class="chips">${SKILLS.map(s=>`<label><input type="checkbox" id="s-${s.id}" name="s" value="${s.id}" checked>${s.n}</label>`).join('')}</div></fieldset><fieldset><legend>Levels</legend><div class="chips">${LV.map((l,i)=>`<label><input type="checkbox" id="l-${i}" name="l" value="${i}" ${i<3?'checked':''}>${l}</label>`).join('')}</div></fieldset><fieldset><legend>When to show answers</legend><div class="chips"><label><input type="radio" id="m-p" name="m" value="p" checked>After each question</label><label><input type="radio" id="m-c" name="m" value="c">At the end, like a progress check</label></div></fieldset><div class="go"><button class="btn main" id="bgo">Start</button><span id="bn" role="status"></span></div></form>${Object.keys(h).length?'<p><button class="btn" id="clr">Clear my progress</button></p>':''}</div>`;
- const hs=$('#hs'),fig={ter:[[0,0]],view:[0,94,0,34],shots:[{v:26,a:52,show:1,vl:' '}],marks:[]};let ht=null;
- const dh=()=>{const a=+$('#ha').value,v=+$('#hv').value;$('#hao').textContent=a+'°';$('#hvo').textContent=v+' m/s';const T=2*v*Math.sin(a*R)/9.8,x=v*Math.cos(a*R)*T;fig.marks=[['h',0,x,0,'range '+x.toFixed(1)+' m',22]];draw(hs,fig,{aim:{a,v},reveal:1,t:ht==null?T*.8:ht})};
+ stopAll();const n=plan(),done=right1(BANK);
+ app.innerHTML=banner('Projectile Motion',['Physics','Kinematics','Self-paced'])+`<div class="in cols">${side('home')}<div>
+ <section><h2 id="hi"></h2><p class="lead">Learn how thrown, kicked and dropped objects move. Read the idea behind a unit, work the problems from their diagrams, then replay each flight to see why the answer is right.</p><div class="next"><div><h3>${n.t}</h3><p>${n.d}</p></div><button class="btn main" id="go">${n.b}</button></div></section>
+ <section><h2>Problem sets</h2>${KEYT}<div class="map">${SKILLS.map((s,i)=>`<div class="row"><div><a href="#unit-${s.id}">Unit ${i+1}: ${s.n}</a></div>${levels(s)}</div>`).join('')}</div></section>
+ <section><h2>Progress check</h2><p class="lead">A mix from every unit. You see your answers and score at the end, along with what to study next.</p><div class="act"><button class="btn main" id="full">Start a progress check</button><a href="#build">Choose the topics yourself</a></div></section>
+ <section><h2>Try a launch</h2><p class="lead">Change the angle and speed and watch what happens to the range and height.</p><div class="stage" id="hs" style="margin-top:12px"></div><div class="ctl"><label>Angle <output id="hao"></output><input type="range" id="ha" min="5" max="85" value="52"></label><label>Speed <output id="hvo"></output><input type="range" id="hv" min="10" max="30" value="26"></label></div></section></div>
+ <aside class="info"><h2>Course info</h2><h3>Your progress</h3><p>${done?Math.round(done/BANK.length*100)+'% complete':'Not started yet'}</p><h3><label for="nm0">Your name</label></h3><input id="nm0" maxlength="30" autocomplete="given-name" placeholder="Stays on this laptop"><h3>Learning resource types</h3><p>Problem sets with solutions<br>Progress checks<br>Interactive diagrams</p><h3>On a question page</h3><p><kbd>A</kbd> to <kbd>D</kbd> choose an answer<br><kbd>Enter</kbd> check, then next<br><kbd>←</kbd> <kbd>→</kbd> move between questions<br><kbd>R</kbd> replay the flight</p>${Object.keys(S.hist).length?'<p style="margin-top:18px"><button class="btn" id="clr">Clear my progress</button></p>':''}</aside></div>`;
+ const hi=()=>$('#hi').textContent=S.name?(Object.keys(S.hist).length?'Welcome back, ':'Welcome, ')+S.name:'Course description';hi();$('#nm0').value=S.name||'';$('#nm0').oninput=e=>{S.name=e.target.value.trim();save();hi()};
+ $('#go').onclick=n.f;$('#full').onclick=full;bindLv();
+ const hs=$('#hs'),fig={ter:[[0,0]],view:[0,94,0,34],shots:[{v:26,a:52,show:1,vl:' '}],marks:[]};
+ const dh=()=>{const a=+$('#ha').value,v=+$('#hv').value;$('#hao').textContent=a+'°';$('#hvo').textContent=v+' m/s';const vy=v*Math.sin(a*R),T=2*vy/9.8,x=v*Math.cos(a*R)*T;fig.marks=[['h',0,x,0,`range ${x.toFixed(1)} m, peak ${(vy*vy/19.6).toFixed(1)} m`,22]];draw(hs,fig,{aim:{a,v},reveal:1,t:T*.8})};
  watch(hs,dh);$('#ha').oninput=$('#hv').oninput=dh;
- $('#full').onclick=()=>{const p=[];SKILLS.forEach((s,i)=>{const o=BANK.filter(b=>b.s==s.id),pick=l=>{const c=o.filter(b=>b.l==l);return c[Math.random()*c.length|0].id};const two=[[0,1],[1,2],[0,2]][(i+(Math.random()*3|0))%3];p.push(pick(two[0]),pick(two[1]))});start(p,'c')};
- if(ses)$('#cont').onclick=()=>go('check');
- $$('.lv').forEach(b=>b.onclick=()=>start(BANK.filter(q=>q.s==b.dataset.s&&q.l==b.dataset.l).map(q=>q.id),'p'));
- const f=$('#bf'),sel=()=>{const d=new FormData(f),s=d.getAll('s'),l=d.getAll('l');return BANK.filter(b=>s.includes(b.s)&&l.includes(''+b.l)).map(b=>b.id)},cn=()=>{const n=sel().length;$('#bn').textContent=n?n+' questions':'Choose at least one skill and one level.';$('#bgo').disabled=!n};f.onchange=cn;cn();
+ if($('#clr'))$('#clr').onclick=e=>{if(e.target.dataset.y){S.hist={};S.ses=null;save();home()}else{e.target.dataset.y=1;e.target.textContent='Click again to clear'}};
+}
+function unit(id){
+ stopAll();const s=skill(id);if(!s)return home();const i=SKILLS.indexOf(s),q=list(id),nx=SKILLS[i+1];
+ app.innerHTML=banner(s.n,['Projectile Motion','Unit '+(i+1)])+`<div class="in cols two">${side(id)}<div><section><h2>The idea</h2><p class="lead">${fmt(s.idea)}</p><div class="facts"><div><h3>What you will use</h3><p>${s.eq.split(',  ').map(fmt).join('<br>')}</p></div><div><h3>Common mistake</h3><p>${fmt(s.trap)}</p></div></div></section>
+ <section><h2>Problem sets</h2>${KEYT}<div class="row" style="grid-template-columns:repeat(4,minmax(0,1fr))">${levels(s)}</div></section>
+ <section><h2>All problems in this unit</h2><table><thead><tr><th>Level</th><th>Problem</th><th>Status</th></tr></thead><tbody>${[...q].sort((a,b)=>a.l-b.l).map(b=>`<tr><td>${LV[b.l]}</td><td><button data-q="${b.id}">${fmt(b.q).replace(/<\/?b>/g,'')}</button></td><td><span class="balls">${ball(b)}</span> ${S.hist[b.id]==null?'Not tried':S.hist[b.id]?'Right':'Missed'}</td></tr>`).join('')}</tbody></table><div class="act"><button class="btn main" id="all">Work through the whole unit</button>${nx?`<a href="#unit-${nx.id}">Next unit: ${nx.n}</a>`:''}</div></section></div></div>`;
+ bindLv();$('#all').onclick=()=>start([...q].sort((a,b)=>a.l-b.l).map(b=>b.id),'p');$$('[data-q]').forEach(b=>b.onclick=()=>start([b.dataset.q],'p'));
+}
+function build(){
+ stopAll();app.innerHTML=banner('Build a Problem Set',['Projectile Motion','Your own mix'])+`<div class="in cols two">${side('build')}<form id="bf"><h2>Choose what goes in it</h2><fieldset><legend>Units</legend><div class="chips">${SKILLS.map(s=>`<label><input type="checkbox" id="s-${s.id}" name="s" value="${s.id}" checked>${s.n}</label>`).join('')}</div></fieldset><fieldset><legend>Levels</legend><div class="chips">${LV.map((l,i)=>`<label><input type="checkbox" id="l-${i}" name="l" value="${i}" ${i<3?'checked':''}>${l}</label>`).join('')}</div></fieldset><fieldset><legend>When to show answers</legend><div class="chips"><label><input type="radio" id="m-p" name="m" value="p" checked>After each question</label><label><input type="radio" id="m-c" name="m" value="c">At the end, like a progress check</label></div></fieldset><div class="act"><button class="btn main" id="bgo">Start</button><span id="bn" role="status"></span></div></form></div>`;
+ const f=$('#bf'),sel=()=>{const d=new FormData(f),s=d.getAll('s'),l=d.getAll('l');return BANK.filter(b=>s.includes(b.s)&&l.includes(''+b.l)).map(b=>b.id)},cn=()=>{const n=sel().length;$('#bn').textContent=n?'':'Choose at least one unit and one level.';$('#bgo').disabled=!n};f.onchange=cn;cn();
  f.onsubmit=e=>{e.preventDefault();start(sel(),new FormData(f).get('m'))};
- if($('#clr'))$('#clr').onclick=e=>{if(e.target.dataset.y){S.hist={};save();home()}else{e.target.dataset.y=1;e.target.textContent='Clear everything? Click again to confirm'}};
 }
 const start=(ids,m)=>{S.ses={ids,m,i:0,a:{},done:false};save();go('check')};
 const go=h=>{if(location.hash=='#'+h)route();else location.hash=h};
@@ -119,13 +146,13 @@ function right(b,a){if(!has(b,a))return false;const v=a.v;
  return Math.hypot(v[0]-b.k[0],v[1]-b.k[1])<=b.tol}
 const shown=(q,b)=>q.done||(q.m=='p'&&q.a[b.id]?.sub);
 const keyText=b=>b.type=='mcq'?'Choice '+'ABCD'[b.k]:b.type=='spot'?'Point '+b.k:b.type=='vec'?`v_x = ${b.k[0].toFixed(0)} m/s, v_y = ${b.k[1].toFixed(0).replace('-','−')} m/s`:`${+b.k.toPrecision(3)}${b.u=='°'?'':' '}${b.u}`;
-const prompt={spot:'Click a point on the diagram.',vec:'Drag the orange arrow tip, or use the sliders.',aim:'',num:'',mcq:''};
+const prompt={spot:'Click a point on the diagram.',vec:'Drag the blue arrow tip, or use the sliders.',aim:'',num:'',mcq:''};
 function check(){
  stopAll();const q=S.ses;if(!q)return home();const b=byId[q.ids[q.i]],a=q.a[b.id]??={},rv=shown(q,b),ok=rv&&right(b,a),n=q.ids.length;
  if(b.type=='vec'&&!a.v)a.d??=[12,12];const vec=()=>a.v||a.d;
- app.innerHTML=`<div class="wrap"><div class="bar"><span class="meta">${skill(b.s).n}, ${LV[b.l].toLowerCase()}</span><div class="dots" role="group" aria-label="Questions">${q.ids.map((id,i)=>{const x=byId[id],r=shown(q,x);return`<button data-i="${i}" ${i==q.i?'aria-current="true"':''} aria-label="Question ${i+1}${r?right(x,q.a[id])?', right':', wrong':has(x,q.a[id])?', answered':''}${q.a[id]?.flag?', flagged':''}" class="${r?right(x,q.a[id])?'r':'w':has(x,q.a[id])?'a':''} ${q.a[id]?.flag?'f':''}">${i+1}</button>`}).join('')}</div></div>
- <div class="qa"><div><div class="stage" id="st"></div><div id="ctl"></div><p class="src">Source: <a href="${b.src.u}">${b.src.b}, ${b.src.w}</a>. ${b.fg||'Diagram drawn from the values in the source.'} Reworded for this check.</p></div>
- <div><p class="q">${fmt(b.q)}</p><div id="ans"></div><div class="act" id="act"></div><div id="fb" aria-live="polite"></div></div></div></div>`;
+ app.innerHTML=`<div class="in"><div class="bar"><span class="crumb"><a href="#home">Course home</a> / <a href="#unit-${b.s}">Unit ${SKILLS.indexOf(skill(b.s))+1}: ${skill(b.s).n}</a> / ${LV[b.l]}</span><div class="dots" role="group" aria-label="Questions">${q.ids.map((id,i)=>{const x=byId[id],r=shown(q,x);return`<button data-i="${i}" ${i==q.i?'aria-current="true"':''} aria-label="Question ${i+1}${r?right(x,q.a[id])?', right':', wrong':has(x,q.a[id])?', answered':''}${q.a[id]?.flag?', flagged':''}" class="${r?right(x,q.a[id])?'r':'w':has(x,q.a[id])?'a':''} ${q.a[id]?.flag?'f':''}">${i+1}</button>`}).join('')}</div></div>
+ <div class="qa"><div><div class="stage" id="st"></div><div id="ctl"></div><p class="src"><a href="${b.src.u}">View source</a>. ${b.fg||'Diagram drawn from the values in the source.'} Reworded for this check.</p></div>
+ <div><p class="q">${fmt(b.q)}</p><div id="ans"></div><div class="act" id="act"></div><div id="fb" aria-live="polite"></div><p class="keys">${b.type=='mcq'&&!rv?'<kbd>A</kbd> to <kbd>D</kbd> choose, ':''}<kbd>Enter</kbd> ${rv||q.m=='c'?'next':'check'}, <kbd>←</kbd> <kbd>→</kbd> move between questions${rv?', <kbd>R</kbd> replay':''}</p></div></div></div>`;
  const st=$('#st'),sh=b.fig.shots[0],state={reveal:rv,pick:a.v,t:null};if(b.type=='vec')state.vec=vec();if(b.type=='aim')state.aim={[b.v]:a.v??b.start};
  const paint=()=>draw(st,b.fig,state,b);watch(st,paint);
  const set=v=>{a.v=v;save();sync()};
@@ -168,13 +195,18 @@ function check(){
 function results(){
  stopAll();const q=S.ses;if(!q||!q.done)return home();const ok=id=>right(byId[id],q.a[id]),n=q.ids.length,r=q.ids.filter(ok).length,miss=q.ids.filter(i=>!ok(i));
  const g=SKILLS.map(s=>{const i=q.ids.filter(x=>byId[x].s==s.id);return[s,i.filter(ok).length,i.length]}).filter(x=>x[2]),low=[...g].sort((a,b)=>a[1]/a[2]-b[1]/b[2])[0];
- app.innerHTML=`<div class="wrap"><section style="margin-top:28px"><h1>${miss.length?`Work next on ${low[0].n.toLowerCase()}`:'Every answer correct'}</h1><div class="score"><div><strong>${r}/${n}</strong></div><div>${g.map(([s,a,b])=>`<div class="sk"><span>${s.n}</span><i><u style="width:${a/b*100}%"></u></i><span>${a}/${b}</span></div>`).join('')}</div></div><div class="act">${miss.length?`<button class="btn main" id="re">Retry the ${miss.length} missed</button>`:''}<button class="btn" id="hm">Choose another set</button></div></section><section><h2>Review each question</h2><ul class="list">${q.ids.map((id,i)=>`<li><button data-i="${i}"><b style="color:var(--${ok(id)?'ok':'no'})">${ok(id)?'Right':'Missed'}</b><span>${fmt(byId[id].q)}</span></button></li>`).join('')}</ul></section></div>`;
+ app.innerHTML=`<div class="in cols two" style="padding-top:28px">${side('')}<div><section><h1>${miss.length?`Work next on ${low[0].n.toLowerCase()}`:'Every answer correct'}</h1>${miss.length?`<p class="lead"><a href="#unit-${low[0].id}">Review the unit idea</a>, then retry what you missed.</p>`:''}<div class="score"><div><strong>${r}/${n}</strong></div><div>${g.map(([s,a,b])=>`<div class="sk"><span>${s.n}</span><i><u style="width:${a/b*100}%"></u></i><span>${a}/${b}</span></div>`).join('')}</div></div><div class="act">${miss.length?`<button class="btn main" id="re">Retry the ${miss.length} missed</button>`:''}<button class="btn" id="hm">Back to course home</button></div></section><section><h2>Review each question</h2><ul class="list">${q.ids.map((id,i)=>`<li><button data-i="${i}"><b style="color:var(--${ok(id)?'ok':'no'})">${ok(id)?'Right':'Missed'}</b><span>${fmt(byId[id].q)}</span></button></li>`).join('')}</ul></section></div></div>`;
  if(miss.length)$('#re').onclick=()=>start(miss,'p');$('#hm').onclick=()=>go('home');$$('.list button').forEach(x=>x.onclick=()=>{q.i=+x.dataset.i;save();go('check')});
 }
-function sources(){stopAll();app.innerHTML=`<div class="wrap"><section style="margin-top:28px"><h1>Where the questions come from</h1><p style="max-width:68ch">Each question starts from a published problem, example or figure: OpenStax textbooks, released College Board free-response questions, and, for Ultra, AAPT F=ma and JEE Advanced exams. The wording is changed so the given values sit in the diagram. Most wrong choices were written for this site from common mistakes. Some questions ask for one part of a longer problem or extend it. Difficulty levels are this site’s judgment.</p></section>${SKILLS.map(s=>`<section><h2>${s.n}</h2><ul class="list">${BANK.filter(b=>b.s==s.id).map(b=>`<li><p><b>${LV[b.l]}.</b> ${fmt(b.q)}<br><a href="${b.src.u}">${b.src.b}, ${b.src.w}</a></p></li>`).join('')}</ul></section>`).join('')}</div>`}
-const V={home,check,results,sources};
-function route(){const h=location.hash.slice(1);(V[h]||home)();scrollTo(0,0)}
+function sources(){stopAll();app.innerHTML=banner('Sources',['Projectile Motion','Where every question comes from'])+`<div class="in cols two">${side('sources')}<div><section><p class="lead" style="margin:0">Each question starts from a published problem, example or figure: OpenStax textbooks, released College Board free-response questions, and, for Ultra, AAPT F=ma and JEE Advanced exams. The wording is changed so the given values sit in the diagram. Most wrong choices were written for this site from common mistakes. Some questions ask for one part of a longer problem or extend it. Difficulty levels are this site’s judgment.</p></section>${SKILLS.map(s=>`<section><h2>${s.n}</h2><ul class="list">${BANK.filter(b=>b.s==s.id).map(b=>`<li><p><b>${LV[b.l]}.</b> ${fmt(b.q)}<br><a href="${b.src.u}">${b.src.b}, ${b.src.w}</a></p></li>`).join('')}</ul></section>`).join('')}<section><h2>Credits</h2><p class="lead">Exam questions belong to the College Board, AAPT and JEE Advanced. They are paraphrased here, with links to the originals. OpenStax material is by Rice University, licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, and adapted here into interactive questions with redrawn diagrams. AP is a trademark of the College Board. The layout is inspired by MIT OpenCourseWare. None of these organizations is affiliated with or endorses this site.</p></section></div></div>`}
+const V={home,check,results,sources,build};
+function route(){const h=location.hash.slice(1);h.startsWith('unit-')?unit(h.slice(5)):(V[h]||home)();scrollTo(0,0)}
 addEventListener('hashchange',route);
+// laptop shortcuts on question pages
+addEventListener('keydown',e=>{if(location.hash!='#check'||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const t=e.target,k=e.key.toLowerCase(),c=s=>{const x=$(s);if(x&&!x.disabled){e.preventDefault();x.click();return 1}};
+ if(t.matches('input,.spot'))return;if('abcd'.includes(k)&&k.length==1)c(`[data-c="${'abcd'.indexOf(k)}"]`);
+ else if(k=='enter'&&!t.matches('a,button:not([data-c])'))$('#sub')?c('#sub'):c('#nx')||c('#fin');
+ else if(k=='arrowright')c('#nx');else if(k=='arrowleft')c('#pv');else if(k=='r')c('#pl')});
 $('#eqb').onclick=e=>{const x=$('#eq');x.hidden=!x.hidden;e.currentTarget.setAttribute('aria-expanded',!x.hidden)};
 const hot=window.claude?.hot;hot?.snapshot(()=>({S}));
 const boot=d=>{if(d?.S)S=d.S;route()};hot?.ready?hot.ready(boot):boot(hot?.data);
