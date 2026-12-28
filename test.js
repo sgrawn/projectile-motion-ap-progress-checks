@@ -1,0 +1,8 @@
+const fs=require('fs');const {BANK,SKILLS}=new Function(fs.readFileSync(__dirname+'/bank.js','utf8')+';return{BANK,SKILLS}')();
+const g=9.8,R=Math.PI/180,s=d=>Math.sin(d*R),c=d=>Math.cos(d*R),q=Math.sqrt,T=(v,a,y)=>(v*s(a)+q((v*s(a))**2-2*g*y))/g,V=(x,y,a)=>q(g*x*x/(2*c(a)**2*(x*Math.tan(a*R)-y)));
+const E={c1:q(400),c3:25*c(35),c6:50/g,h2:q(2/g),h3:100/q(120/g),h4:.5*g*.24**2,h5:500/3.6*q(1600/g),h6:Math.hypot(15,q(1960)),t1:67.6/g,t2:144/19.6,t3:98/s(30),t4:(12/3.6*s(60))**2/19.6,t5:Math.asin(q(19.6*.46)/(12/3.6))/R,t6:25,r1:60,r2:529*s(20)/g,r3:225/3.7,r4:Math.floor(1600*s(64)/g/20),r5:Math.asin(69*g/35.8**2)/2/R,r6:15*q(2),u2:75-44.1,u3:T(30,45,10),u4:30*c(53)*T(30,53,-100),u5:70-20*c(40)*T(20,40,-20),u6:V(45,-20,60),o3:V(30,2.4,40),o4:V(10,2.44,25),o5:V(6.1,1.2,60),o6:4.6-g*4.6**2/(2*21.9**2*.5)-2.5,o1:(35*s(18.4))**2/19.6-3.5,o2:900/g-95,a4:q(4/3*g*.5)*q(1.5/g),x1:Math.atan(q(3))/R,x2:4,x4:8*q(2.5/g),x5:17,x7:30,x9:.95,x10:2*50*s(37)/g,x12:g,x15:1,g6:17.15*1.75+15.65*1.75};
+let bad=0;for(const b of BANK){let k=typeof b.k=='number'&&b.type!='mcq'?b.k:b.type=='mcq'&&typeof b.c[b.k][0]=='string'?parseFloat((b.c[b.k][0].match(/[\d.]+/)||[])[0]):null;
+ if(b.id in E&&b.id!='o2'){const ok=Math.abs(k-E[b.id])<=Math.abs(E[b.id])*.02;if(!ok){bad++;console.log('BAD',b.id,k,E[b.id])}}else console.log('no numeric check:',b.id,b.k);
+ for(const h of b.fig.shots){if(!h.T)continue;}
+ if(b.type=='mcq')b.c.forEach((x,i)=>{if((i==b.k)==!!x[1])console.log('rationale?',b.id,i)})}
+console.log('o2',E.o2,'bad',bad,'count',BANK.length);for(const k of SKILLS)console.log(k.id,[0,1,2,3].map(l=>BANK.filter(b=>b.s==k.id&&b.l==l).length));
