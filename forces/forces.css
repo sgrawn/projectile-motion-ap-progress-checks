@@ -1,0 +1,16 @@
+/* additions to the shared style for the forces course */
+.map .row small.dm{display:block;color:#5b5b61;font-size:14px;margin-top:2px}
+.map .row.now{box-shadow:inset 4px 0 0 var(--red);background:#faf6f6}
+.map .row.now>div:first-child{padding-left:14px}
+.map .row.rv{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.steps li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #d6d6da}
+.steps li>div{display:flex;flex-direction:column;gap:2px}
+.steps li>div>span{color:#5b5b61;font-size:15px}
+.steps .ok{color:var(--ok);font-weight:700}
+.opt.fb button small{display:block;font-weight:400;font-size:14px;color:#5b5b61}
+.opt.fb button[aria-pressed=true]:not(:disabled) .l{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nudge{display:flex;gap:8px;align-items:end}
+.nudge .btn{min-width:44px;font-size:18px}
+.stage svg text{font-size:var(--fs,15px)}
+.stage svg tspan{font-size:.78em}
